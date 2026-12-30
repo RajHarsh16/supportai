@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SupportAI - Customer Support</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .sidebar-panel {
+            display: none;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+        .sidebar-panel.open {
+            display: block;
+        }
+        .conv-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #e2e8f0;
+        }
+        .conv-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .conv-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+        .conv-del {
+            background: transparent;
+            border: none;
+            color: #f87171;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 2px 5px;
+        }
+        .msg-row {
+            margin: 10px 0;
+            padding: 10px 14px;
+            border-radius: 10px;
+            max-width: 78%;
+            line-height: 1.45;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .msg-user {
+            background: #4f46e5;
+            color: #ffffff;
+            margin-left: auto;
+        }
+        .msg-bot {
+            background: #f1f5f9;
+            color: #0f172a;
+            margin-right: auto;
+        }
+        .logout-link {
+            display: inline-block;
+            margin-top: 6px;
+            color: #fca5a5;
+            font-size: 12px;
+            text-decoration: none;
+        }
+        .logout-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            ✦ SupportAI
+        </div>
+
+        <button class="new-chat" type="button" onclick="newChat()">
+            + New Conversation
+        </button>
+
+        <div class="nav-label">MENU</div>
+
+        <div class="nav-item active" id="navAssistant" onclick="openAssistantTab()">
+            💬 AI Assistant
+        </div>
+
+        <div class="nav-item" id="navConversations" onclick="toggleConversationsPanel()">
+            📋 My Conversations
+        </div>
+
+        <div id="conversationsPanel" class="sidebar-panel">
+            <div style="color:#94a3b8;">Loading conversations...</div>
+        </div>
+
+        <div class="nav-item" onclick="contactSupport()">
+            🎧 Contact Support
+        </div>
+
+        <a href="/admin" style="display:block; margin-top:12px; color:#cbd5e1; text-decoration:none; font-size:14px;">
+            ⚙️ Admin Dashboard
+        </a>
+
+        <div class="sidebar-bottom">
+
+            <div class="user-avatar">
+                {{ (customer_name or 'U')[0]|upper }}
+            </div>
+
+            <div>
+                <strong>{{ customer_name or 'Customer' }}</strong>
+                <small style="display:block;">Online</small>
+                <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="topbar">
+
+            <div>
+                <h2 id="chatHeaderTitle">AI Customer Assistant</h2>
+                <p id="chatHeaderSubtitle">Your intelligent support companion</p>
+            </div>
+
+            <span class="status">● Online</span>
+
+        </header>
+
+
+        <!-- Chat Area -->
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome" id="welcome">
+
+                <div class="ai-icon">✦</div>
+
+                <h1>How can I help you today?</h1>
+
+                <p>
+                    Ask me anything about our products and services.
+                </p>
+
+                <!-- Suggested Questions -->
+                <div class="suggestions">
+
+                    <button type="button" onclick="askQuestion('How can I track my order?')">
+                        📦 Track my order
+                    </button>
+
+                    <button type="button" onclick="askQuestion('How can I request a refund?')">
+                        💳 Refund policy
+                    </button>
+
+                    <button type="button" onclick="askQuestion('How can I contact support?')">
+                        🎧 Contact support
+                    </button>
+
+                    <button type="button" onclick="askQuestion('How can I reset my password?')">
+                        🔐 Reset password
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Message Input -->
+        <div class="input-container">
+
+            <div class="input-box">
+
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Type your message here..."
+                    onkeydown="handleEnter(event)"
+                >
+
+                <button id="sendButton" type="button" onclick="sendMessage()">
+                    ➤
+                </button>
+
+            </div>
+
+            <p>
+                Powered by AI • Please avoid sharing sensitive information.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- JavaScript -->
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+
+</body>
+</html>
