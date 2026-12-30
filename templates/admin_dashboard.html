@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupportAI - Admin Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #f3f5f9; color: #1e293b; padding: 24px; }
+        .container { max-width: 1150px; margin: 0 auto; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: #111827; color: #fff; padding: 18px 24px; border-radius: 12px; margin-bottom: 24px; }
+        .topbar h1 { font-size: 20px; }
+        .topbar a { color: #fff; text-decoration: none; background: #4f46e5; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .card .label { font-size: 13px; color: #64748b; margin-bottom: 8px; }
+        .card .value { font-size: 28px; font-weight: 700; color: #0f172a; }
+        .section { background: #fff; padding: 22px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 24px; }
+        .section h2 { font-size: 18px; margin-bottom: 16px; color: #0f172a; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+        th { background: #f8fafc; color: #475569; font-weight: 600; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .badge-open { background: #fef3c7; color: #b45309; }
+        .badge-resolved { background: #dcfce7; color: #15803d; }
+        .btn-resolve { background: #10b981; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+        .btn-resolve:hover { background: #059669; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div>
+                <h1>✦ SupportAI — Admin & Ticket Dashboard</h1>
+                <small style="color: #9ca3af;">Signed in as {{ admin_name }}</small>
+            </div>
+            <a href="{{ url_for('home') }}">← Back to Chat</a>
+        </div>
+
+        <div class="stats">
+            <div class="card">
+                <div class="label">Total Customers</div>
+                <div class="value">{{ total_customers }}</div>
+            </div>
+            <div class="card">
+                <div class="label">Total Conversations</div>
+                <div class="value">{{ total_conversations }}</div>
+            </div>
+            <div class="card">
+                <div class="label">Total Messages</div>
+                <div class="value">{{ total_messages }}</div>
+            </div>
+            <div class="card">
+                <div class="label">Open Support Tickets</div>
+                <div class="value" style="color: #d97706;">{{ open_tickets }}</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Escalated & Refund Support Tickets</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Order ID</th>
+                        <th>Subject & Details</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tickets %}
+                    <tr>
+                        <td>#{{ t['id'] }}</td>
+                        <td><strong>{{ t['customer_name'] }}</strong><br><small>{{ t['customer_email'] }}</small></td>
+                        <td>{{ t['order_code'] or '—' }}</td>
+                        <td><strong>{{ t['subject'] }}</strong><br>{{ t['description'] }}</td>
+                        <td>
+                            {% if t['status'] == 'Open' %}
+                                <span class="badge badge-open">Open</span>
+                            {% else %}
+                                <span class="badge badge-resolved">Resolved</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ t['created_at'] }}</small></td>
+                        <td>
+                            {% if t['status'] == 'Open' %}
+                            <form method="POST" action="{{ url_for('admin.resolve_ticket', ticket_id=t['id']) }}">
+                                <button type="submit" class="btn-resolve">Mark Resolved</button>
+                            </form>
+                            {% else %}
+                                <span style="color: #64748b; font-size: 13px;">Closed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #64748b;">No support tickets created yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Store Orders Database (Demo Reference)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order Code</th>
+                        <th>Product</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Delivery Info</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><strong>{{ o['order_code'] }}</strong></td>
+                        <td>{{ o['product_name'] }}</td>
+                        <td>{{ o['amount'] }}</td>
+                        <td>{{ o['status'] }}</td>
+                        <td>{{ o['delivery_info'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
